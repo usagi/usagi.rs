@@ -1,12 +1,63 @@
 [package]
 name = "usagi"
-version = "0.2.0"
-authors = ["Usagi Ito <usagi@WonderRabbitProject.net>"]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+authors = ["USAGI.NETWORK / Usagi Ito <the@usagi.network>"]
 license = "MIT"
-description = "Common algorithms and utilities library for Rust"
+description = "Zero-dependency `#![no_std]`/`std` core utilities (pipeline sugars, CJK/filename text hygiene, N-D slices & 2D grids, 3D coordinate frames, 1€ filter, WGS84/Web Mercator, safe paths, cancel latch) and USAGI.NETWORK prelude facade."
+documentation = "https://docs.rs/usagi/"
 repository = "https://github.com/usagi/usagi.rs"
 readme = "README.md"
-keywords = [ "algorithm", "utility", "math", "common", "usagi" ]
-categories = [ "algorithms" ]
+keywords = ["algorithm", "utility", "math", "geodesy", "no_std"]
+categories = ["algorithms", "mathematics", "science::geo", "rust-patterns", "no-std"]
+
+[features]
+default = ["std"]
+std = ["alloc", "strip_bom?/std"]
+alloc = ["strip_bom?/alloc"]
+
+# Individual USAGI.NETWORK utility crate re-exports
+drop-ok = ["dep:drop_ok"]
+drop-some = ["dep:drop_some"]
+to-unit = ["dep:to_unit"]
+strip-bom = ["dep:strip_bom"]
+si-unit-prefix = ["dep:si-unit-prefix"]
+arithmetic-sign = ["dep:arithmetic-sign"]
+retrieve = ["dep:retrieve"]
+tia = ["dep:tia"]
+write-to-file = ["std", "dep:write-to-file"]
+lonlat = ["std", "dep:lonlat"]
+
+# Convenience bundles
+sugars = ["drop-ok", "drop-some", "to-unit", "strip-bom"]
+full = [
+	"std",
+	"sugars",
+	"si-unit-prefix",
+	"arithmetic-sign",
+	"retrieve",
+	"tia",
+	"write-to-file",
+	"lonlat",
+]
 
 [dependencies]
+arithmetic-sign = { version = "2.0.0", optional = true }
+drop_ok = { version = "2.0.0", optional = true }
+drop_some = { version = "2.0.0", optional = true }
+lonlat = { version = "2.0.0", optional = true }
+retrieve = { version = "2.0.0", optional = true }
+si-unit-prefix = { version = "2.0.0", optional = true }
+strip_bom = { version = "2.0.0", optional = true, default-features = false }
+tia = { version = "2.0.0", optional = true }
+to_unit = { version = "2.0.0", optional = true }
+write-to-file = { version = "2.0.0", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)'] }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
